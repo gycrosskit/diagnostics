@@ -4,6 +4,14 @@
 
 Kuikly 由宿主统一选择版本；组件构建基线、允许范围及消费验证边界见[功能与平台差异](docs/功能与平台差异.md#kuikly-版本与宿主选择)。
 
+## 一期批次来源源码候选（未发布）
+
+以 `6f21c533ac116bbe2378e634c881440e9c213d8e` 为基线，`DiagnosticBatch` 新增可选 `source`：本次成功冻结活动文件为 `FROZEN`，同实例重复选择已观察且 id/文件快照一致的批次为 `REUSED`；空批次、首次历史导入或重启恢复等缺证据场景为 `null`（未知）。判断与批次选择共用 Store 锁，不增加持久 marker，也不改变批次 id、文件快照、确认删除或上传时机。
+
+Android/iOS/OHOS 共用 Kotlin core；Swift 从 KLIB 导出读取新属性，现有 ArkTS/Kuikly SDK 桥不承载批次。App 需要把来源接到既有批次日志，缺字段保留未知，接续上传判据另行验收。字段合同、当前候选验证与未覆盖边界见[功能与平台差异](docs/功能与平台差异.md#一期批次来源候选)和[接入指南](docs/接入指南.md#批次来源源码候选)。候选未更新渠道版本，不能据此认定当前远程制品已提供该字段。
+
+## 现有渠道与历史准备
+
 统一版本候选为 `1.0.7`：Maven、四个 iOS Git Pods / Swift Package 与三个 Harmony HAR 同版，Bugly/Umeng adapter 精确依赖 Core `1.0.7`。保留 `1.0.6` 的 Tag、三个已发布私仓 HAR 和全部原记录；该版本的 JitPack 已缓存缺少 GitHub Maven 资产导致的构建失败，不删除缓存、不覆盖既有版本。本轮仅更新版本声明和发布说明，沿用已验证的 iOS 构建配置及 Python 3.5 归档校验修复，生产功能、厂商 SDK、Renderer 基线和隐私合同不变。新版本先完成本地验证，再经 `component-ci/release` 独立 Maven 任务发布并匿名核验三份 GitHub 资产；首次 JitPack 消费成功后再发布同版私仓 HAR 和 iOS 渠道。
 
 Harmony 后续仅发布到受信私 OHPM，按 Core、Bugly、Umeng 的生产依赖顺序交付；私库三个包的 `1.0.6` 已完成精确字节确认，`1.0.7` 仍待发布；历史 HAR Release 或旧公网记录不能代算新版本私库发布完成。本地构建沿用项目入口，日常 CI 不串联测试或独立消费者；正式发布统一使用新版 `component-ci/release`，本地 package 不创建 Tag 或上传。

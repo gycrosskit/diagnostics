@@ -11,7 +11,7 @@ GYDiagnosticsSdk.podspec[FV6T]: F:声明iOS15起的供应商中性SDK配置和�
 GYDiagnosticsUmeng.podspec[FV7T]: F:声明友盟适配Pod、精确Core版本和UMCommon/UMDevice/UMAPM固定依赖 | R:code:GYDiagnosticsSdk.podspec | A:GYDiagnosticsUmeng,GYDiagnosticsProvider | S:公开vendor头通过non-modular include设置编译，不能与另一个同名Provider模块并装
 LICENSE[SG3M]: F:声明Apache2.0许可的使用、分发、专利及免责条件 | R:- | A:- | S:-
 Package.swift[FV6T]: F:将ios-support声明为iOS14起的独立Swift原生采集库 | R:code:ios-support/GYDiagnosticCollector.swift | A:GYDiagnosticsNative | S:SPM仅原生采集，不包含可选供应商适配Pod
-README.md[SG8M]: F:说明私有有界诊断存储、稳定批次、平台采集及可选网络和供应商的模块关系与渠道状态 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md,code:docs/可选诊断SDK.md | A:- | S:默认none不引入供应商SDK，隐私、后台调度、分享上传和确认删除归宿主；OS可能延迟或不交付报告，候选与发布消费分开验收
+README.md[SG8M]: F:说明诊断存储、三端采集、渠道与未发布批次来源候选 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md,code:docs/可选诊断SDK.md | A:- | S:来源仅解释所传批次，不证明故障时间覆盖或改变上传时机；默认none，隐私、分享上传及确认归宿主；源码候选和发布消费分开
 SOURCE.md[SG4T]: F:记录宿主授权来源、通用实现归属及Apache许可范围 | R:code:LICENSE | A:- | S:许可只覆盖本仓通用实现，业务策略和上传未移入组件
 VALIDATION.md[SV4S]: F:保存历史发布、归档摘要、公开Maven及跨端独立消费验收证据 | R:code:README.md | A:- | S:历史精确版本不证明当前候选、系统投递或设备业务验收
 build.gradle.kts[FV6T]: F:固定Kotlin和AGP并为各模块配置可覆盖组版本、Maven许可与主页 | R:code:settings.gradle.kts | A:- | S:默认候选1.0.7，GROUP和VERSION可由受信构建覆盖
@@ -65,7 +65,7 @@ AndroidDiagnosticSdkFactoryTest.kt[TE6T]: F:验证单SPI发现及无工厂、多
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/===
 DiagnosticFiles.kt[PS8S]: F:提供受控私有文件枚举、长度快照、尾部读取、内容比较、摘要及文本导出机制 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticReadSnapshot.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt | A:DiagnosticFiles,DiagnosticSnapshotFile,LegacyDiagnosticSource | S:拒绝点段换行和符号链接，快照追加不进入长度范围而缩短失败；导出临时/正式路径不得撞输入且须不存在，借reader不关闭；删除依据逐字节比较而非指纹
 DiagnosticReadSnapshot.kt[PO8T]: F:持有一组已打开定长reader使追加、rename或删除不改变本次读取 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticFiles.kt | A:DiagnosticReadSnapshot.reader,close,closeWithError | S:reader只消费一次，调用方use/finally关闭，导出只借用；打开失败关所有已开项，关闭一项失败仍释放余项并保留suppressed异常；Swift用closeWithError
-DiagnosticStore.kt[PO9L]: F:串行管理私有滚动日志、有界报告、稳定pending批次、逐文件reader、TAR导出与确认删除 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticFiles.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticReadSnapshot.kt | A:DiagnosticStore,DiagnosticLimits,DiagnosticBatch,DiagnosticExport,DiagnosticFileReader | S:一目录只由单进程单实例持有且同步IO不响应取消，宿主后台先脱敏；pending复用且不参与滚动淘汰，失败保留原件；回执绑定owner/批次/完整TAR字节，重启重取owner；历史迁入只读授权目录且确认时逐字节匹配才删旧件；reader独立于Store.close，必须显式关闭
+DiagnosticStore.kt[PO9L]: F:串行管理私有日志报告、稳定批次及来源、reader、TAR与精确确认 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticFiles.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticReadSnapshot.kt | A:DiagnosticStore,DiagnosticLimits,DiagnosticBatch,DiagnosticBatchSource,DiagnosticExport,DiagnosticFileReader | S:单目录单进程单实例且同步IO不响应取消；source与批次同锁生成，只有本次完成冻结或同实例已返回相同id和快照才可确认，首次恢复和导入未知；旧三参构造器保留；pending不淘汰，owner和完整TAR校验后才删，历史原件逐字节匹配；reader须单独关闭
 IosSystemReportParser.kt[KO7S]: F:将宿主已采集MetricKit或NSException JSON解析为中性摘要及可选有界细节 | R:code:ios-support/GYDiagnosticCollector.swift | A:IosSystemReportParser.parse,NeutralSystemReport,SystemReportParseResult | S:不启动采集或生成业务文案，2Mi字符输入/64层预检及100报告上限；数值秒毫秒与ISO时间明确转换，越界回退，includeDetails=false清细节
 NetworkCapture.kt[MS9S]: F:在网络适配边界应用宿主准入和有界脱敏并关联请求、响应头、完整正文及失败日志 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/NetworkLogStore.kt | A:NetworkCapture,NetworkCall,redactNetworkJson | S:正文默认关且超过预算整段丢弃不截断后脱敏；默认去URL秘密并遮凭据，自定义策略可替代默认故宿主承担原文责任；异常只记录类型，回调异常不能改HTTP结果；响应正文补充沿原requestId与响应头耗时，JSON限深防栈溢出
 NetworkLogStore.kt[PO8T]: F:维护跨线程有界StateFlow网络日志环及请求关联ID并解析类型URL与状态摘要 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/NetworkCapture.kt | A:NetworkLogStore,NetworkLogRecord,classifyNetworkLog,parseNetworkLogUrl,parseNetworkResponseStatus | S:递归锁允许Unconfined观察者同步clear，clear不重置ID；仅按字符限额不自动脱敏context或原文；旧记录构造copy保持兼容，URL可能含私密query
@@ -78,7 +78,7 @@ DiagnosticSdkRuntime.kt[AS9S]: F:控制进程单次诊断SDK配置、隐私准�
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/diagnostics-core/src/commonTest/kotlin/io/github/gycrosskit/diagnostics/===
 DiagnosticReadSnapshotLifecycleTest.kt[TO6T]: F:验证快照部分打开失败和关闭异常时全部reader释放与幂等 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticReadSnapshot.kt | A:DiagnosticReadSnapshotLifecycleTest | S:-
-DiagnosticStoreTest.kt[TO8M]: F:验证Store容量、UTF8、稳定批次重试、归档损坏保留、重启和精确确认删除 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt | A:DiagnosticStoreTest | S:活动快照仅读捕获长度，冻结reader须拒绝增长；存储通知允许重入，失败与部分成功不能删证据
+DiagnosticStoreTest.kt[TO8M]: F:验证存储容量、批次来源、失败重试和确认删除合同 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt | A:DiagnosticStoreTest | S:真实临时文件覆盖空批次未知、完成冻结、复用、重启未知及部分rename失败未知；后续日志不受旧确认影响，冻结reader拒绝增长
 IosSystemReportParserTest.kt[TO6T]: F:验证中性iOS报告字段、时间精度、坏输入和SHA256标准向量 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/IosSystemReportParser.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/Sha256.kt | A:IosSystemReportParserTest | S:-
 NetworkCaptureTest.kt[TS8S]: F:验证关联请求、默认和自定义脱敏、正文预算、兼容构造及递归观察日志环 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/NetworkCapture.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/NetworkLogStore.kt | A:NetworkCaptureTest | S:正文超额或无法脱敏须整段丢弃，Header策略失败只遮当前值；JSON深度预检和同步clear不得死锁
 
@@ -99,8 +99,8 @@ FileTail.kt[PD6T]: F:用RandomAccessFile seek后精确读取快照尾部固定�
 StoreLock.kt[CR7T]: F:以ReentrantLock提供Android/JVM存储串行及同线程重入 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt | A:StoreLock.locked | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/diagnostics-core/src/jvmTest/kotlin/io/github/gycrosskit/diagnostics/===
-ClosureContractTest.kt[TO8S]: F:验证写入错误屏障、超时、历史冻结迁移、受控导出及并发网络记录的闭环合同 | R:code:diagnostics-core/src/jvmSharedMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticWriter.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt | A:ClosureContractTest | S:后续成功不能抹未报告错误，超时barrier不消费失败；旧冻结容量不足不能拆批或删源
-DiagnosticSnapshotConcurrencyTest.kt[TO8M]: F:验证原子打开快照在轮转、冻结确认删除、追加及慢ZIP读取期间保持内容和释放合同 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticReadSnapshot.kt,code:diagnostics-core/src/jvmSharedMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticZip.kt | A:DiagnosticSnapshotConcurrencyTest | S:旧路径快照可静默读替换件作为回归对照；已开reader不重新按路径打开，已删源及父目录别名仍不能成为导出临时路径
+ClosureContractTest.kt[TO8S]: F:验证写入屏障、历史批次来源与精确迁移确认闭环 | R:code:diagnostics-core/src/jvmSharedMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticWriter.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt | A:ClosureContractTest | S:首次历史导入和重启恢复来源未知，同实例重复快照可证复用；旧冻结容量不足不能拆批，修改的历史原件不能随旧回执删除；迟barrier不能吞写入失败
+DiagnosticSnapshotConcurrencyTest.kt[TO8M]: F:验证并发批次来源和轮转删除下快照内容及释放合同 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticReadSnapshot.kt,code:diagnostics-core/src/jvmSharedMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticZip.kt | A:DiagnosticSnapshotConcurrencyTest | S:双线程选择相同批次必须一次FROZEN一次REUSED；打开reader不按路径重开，已删源和父目录别名仍不可作为导出临时路径
 TarConsumerTest.kt[TO7T]: F:使用系统tar验证真实归档内容、并发写入容量及归档写失败保留冻结件 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt | A:TarConsumerTest | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/diagnostics-core/src/nativeMain/kotlin/io/github/gycrosskit/diagnostics/===
@@ -189,13 +189,13 @@ io.github.gycrosskit.diagnostics.sdk.AndroidDiagnosticSdkFactory[FE6T]: F:登记
 UmengConfigurationTest.kt[TO7M]: F:核验友盟真实初始化顺序、品牌环境维度、关闭性能、日志标识与分片及SPI准入 | R:code:diagnostics-umeng/src/androidMain/kotlin/io/github/gycrosskit/diagnostics/umeng/UmengDiagnosticSdkBridge.kt | A:UmengConfigurationTest | S:缺凭据或全部能力关闭不改变handler或创建缓存，SDK构造前已有Android Main dispatcher
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/docs/===
-功能与平台差异.md[SG8S]: F:维护诊断存储、采集、网络和可选供应商的三端模块归属、合同及验证边界 | R:code:README.md,code:docs/机制接入.md,code:docs/可选诊断SDK.md | A:- | S:Store批次留存与独立ANR最新10份不可互换；系统延迟报告非实时全覆盖，快照不提供跨Store全局事务，隐私撤回停采未保证
+功能与平台差异.md[SG8S]: F:维护诊断三端归属、批次来源候选和验证边界 | R:code:README.md,code:docs/机制接入.md,code:docs/可选诊断SDK.md | A:- | S:source是本次选择证据，恢复首次未知后再次相同快照可复用；三端Store共用Kotlin，不虚构ArkTS批次桥；真实消费与App导出未验收不能用JVM替代
 原生采集接入.md[SG6T]: F:说明Android ANR/native历史、独立Swift采集器及OHOS watcher的宿主接线与历史边界 | R:code:docs/功能与平台差异.md | A:- | S:系统历史与watchdog不等价，ANR后台close会等IO而native collector丢迟数据不等；隐私与调度归宿主
 可选诊断SDK.md[SS8S]: F:维护三端供应商选择、隐私授权、配置范围、原生装配及能力差异合同 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/sdk/DiagnosticSdkRuntime.kt,code:GYDiagnosticsSdk.podspec | A:- | S:none不引供应商，能力关不等于去二进制；iOS同名Provider只链一个且按module名静态framework；OHOS首次快照/Promise不热重配，不承诺撤回停采
 完整审查.md[SQ4T]: F:保留rc.5源码审查修复、冻结归档摘要与独立远程消费历史证据 | R:code:VALIDATION.md | A:- | S:历史源码测试与远程消费者分别计数，不证明设备采集、后台递送或当前候选通过
-开发与验证.md[SV7T]: F:提供诊断组件生产构建、定向验证与发布消费入口并记录AOCI覆盖范围 | R:code:scripts/build.sh,code:docs/持续集成.md | A:- | S:AOCI0.1.1因Logs目录排除生产GYBuglyLogs.swift，修改iOS日志须直接读源码
+开发与验证.md[SV7T]: F:提供生产构建、批次来源定向回归和独立消费入口 | R:code:scripts/build.sh,code:docs/持续集成.md | A:- | S:定向JVM使用真实Store临时IO，不启动SDK；Kotlin和Swift探针同步不等于已编译；AOCI排除生产Logs目录，修改iOS日志须直接读源码
 持续集成.md[SV7T]: F:规定各模块源码、归档、公开Maven和独立平台消费者的证据及版本门禁 | R:code:docs/开发与验证.md,code:verification/check-maven.py | A:- | S:三供应商真实R8与SPI保留单独验收，staging依赖闭包不代替公开消费，历史Actions只复现旧版
-接入指南.md[SG7S]: F:说明Store、稳定批次、流式上传及原生采集的宿主使用和显式确认删除 | R:code:docs/机制接入.md,code:docs/原生采集接入.md | A:- | S:单目录单实例，宿主先脱敏和后台调用，整批完成后才ack；读EOF/close不证明服务器接收，原生包独立安装
+接入指南.md[SG7S]: F:说明稳定批次来源、流式上传、采集和显式确认接线 | R:code:docs/机制接入.md,code:docs/原生采集接入.md | A:- | S:来源缺失按未知，不能按宿主首次调用或上传失败猜测；只作日志不改接续上传和确认判据；单目录单实例、后台先脱敏，EOF和close不证明服务端接收
 机制接入.md[SG8S]: F:说明写入屏障、历史目录迁移、原子快照、轮转安全导出及Native异常机制 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticReadSnapshot.kt | A:- | S:旧冻结整批容量不足保留不拆，确认删除逐字节匹配旧原件；快照借reader必须由owner关闭，输出路径不能覆盖任何含已删源的别名
 网络诊断.md[SN8T]: F:说明Ktor/OkHttp旁观网络日志、脱敏策略、关联ID和完整正文观察的接线 | R:code:diagnostics-ktor/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/ktor/DiagnosticsKtor.kt,code:diagnostics-okhttp/src/jvmSharedMain/kotlin/io/github/gycrosskit/diagnostics/okhttp/NetworkDiagnosticsInterceptor.kt | A:- | S:不同时对Ktor OkHttp engine装两适配，正文默认关闭且超额整段丢弃，宿主显式自定义策略承担原文责任，插件不预读live流
 
@@ -314,7 +314,7 @@ verify-tagged-ios-sdk.rb[TV9S]: F:按不可变Tag远程消费四个Pod与SwiftPM
 test_jitpack_install.py[TV8S]: F:以离线冻结归档回归JitPack安装身份摘要、双目的地提取和目录逃逸拒绝 | R:code:jitpack-install.sh | A:JitPackInstallTest | S:损坏receipt/摘要、链接/重复成员和非法路径必须在提取前失败，不能留下成功目的地
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/verification-consumer/===
-SwiftConsumer.swift[TO7T]: F:通过KLIB导出Framework验证Swift创建Store、MetricKit回调与冻结分块读取和确认合同 | R:code:verification-consumer/build.gradle.kts | A:makeVerifiedRecorder,makeVerifiedStore,makeNotifyingRecorder,readFrozenFile | S:不启动系统采集；读取失败关闭reader并抛出，不确认或删除原批次
+SwiftConsumer.swift[TO7T]: F:验证KLIB导出Swift的批次来源、Store、回调和文件确认API | R:code:verification-consumer/build.gradle.kts | A:frozenBatchSource,makeVerifiedRecorder,makeVerifiedStore,makeNotifyingRecorder,readFrozenFile | S:不启动系统采集；读取失败关闭reader并抛出，不确认原批次，来源为空映射unknown
 build.gradle.kts[FV8T]: F:以远端固定版本构建四端消费者并按历史API启用网络、闭环、供应商和R8验证 | R:code:verification-consumer/settings.gradle.kts | A:- | S:历史rc按能力选择源集；供应商none/单实现只验证SPI不初始化SDK，不能把本地源码替换当远程消费
 gradle.properties[FV4T]: F:限制独立消费者Gradle堆2G、单worker并启用AndroidX | R:code:verification-consumer/build.gradle.kts | A:- | S:-
 settings.gradle.kts[FV7T]: F:将诊断坐标排他解析到指定远端Maven并按版本/开关登记R8消费者 | R:code:verification-consumer/build.gradle.kts | A:- | S:禁止项目仓库，默认JitPack而非includeBuild；旧rc不启用未发布供应商入口
@@ -348,7 +348,7 @@ ClosureConsumer.kt[TO6T]: F:编译验证iOS报告解析、网络Store和已冻�
 NotificationConsumer.kt[TM6T]: F:编译验证钉钉客户端构造和成功响应解码 | R:code:diagnostics-dingtalk/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/dingtalk/DingTalkWebhookClient.kt | A:notificationTransport,decodeWebhookFixture | S:仅链接类型检查，不调用send
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/verification-consumer/src/commonMain/kotlin/===
-Consumer.kt[TO7T]: F:以远端公共API写日志报告、导出tar或逐文件上传并在完成后确认批次 | R:code:verification-consumer/src/jvmTest/kotlin/ConsumerTest.kt | A:exportDiagnostics,uploadFiles | S:上传失败不确认批次，reader与Store均finally关闭；删除已导出数据不删除导出tar
+Consumer.kt[TO7T]: F:以公共API消费批次来源并导出或逐文件上传后确认 | R:code:verification-consumer/src/jvmTest/kotlin/ConsumerTest.kt | A:preparedBatchSource,exportDiagnostics,uploadFiles | S:来源可选读取不改变上传；失败不确认，reader和Store均finally关闭；删除原批次不删除导出tar
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/verification-consumer/src/fileChannelCommonMain/kotlin/===
 FileChannelConsumer.kt[TO6T]: F:从发布Ktor适配读取冻结批次文件并等待通道完成 | R:code:verification-consumer/src/fileChannelCommonTest/kotlin/FileChannelConsumerTest.kt | A:readPublishedFile | S:必须等待awaitComplete并确认closed/complete，读取本身不确认批次

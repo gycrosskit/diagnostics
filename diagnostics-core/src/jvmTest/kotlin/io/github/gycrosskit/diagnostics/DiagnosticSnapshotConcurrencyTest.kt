@@ -12,6 +12,20 @@ import kotlinx.io.buffered
 import kotlin.test.*
 
 class DiagnosticSnapshotConcurrencyTest {
+    @Test fun concurrentPreparationClassifiesTheSameBatchInsideTheStoreLock() = inStore { _, store ->
+        store.append("one frozen batch")
+        val start = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(2)
+        try {
+            val results = List(2) { executor.submit<DiagnosticBatch> { start.await(); store.prepareBatch() } }
+            start.countDown()
+            val batches = results.map { it.get(5, TimeUnit.SECONDS) }
+            assertEquals(batches[0].id, batches[1].id)
+            assertEquals(batches[0].files, batches[1].files)
+            assertEquals(setOf(DiagnosticBatchSource.FROZEN, DiagnosticBatchSource.REUSED), batches.map { it.source }.toSet())
+        } finally { start.countDown(); executor.shutdownNow() }
+    }
+
     @Test fun oldPathSnapshotSilentlyReadsReplacementAfterRotation() = inStore { directory, store ->
         store.append("old")
         val files = store.currentFiles()

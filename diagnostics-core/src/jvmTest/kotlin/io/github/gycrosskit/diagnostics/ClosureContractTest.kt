@@ -97,6 +97,8 @@ class ClosureContractTest {
         try {
             val batch = store.prepareBatch()
             assertEquals("historical-id", batch.id)
+            assertNull(batch.source)
+            assertEquals(DiagnosticBatchSource.REUSED, store.prepareBatch().source)
             assertEquals(1, batch.files.size)
             assertTrue(original.exists()) // no implicit ack after read/cancel
             val reader = store.openFile(batch, batch.files.single().id)
@@ -105,10 +107,12 @@ class ClosureContractTest {
             store = DiagnosticStore(File(directory, "current").path, legacySources = sources)
             val restored = store.prepareBatch()
             assertEquals(batch.id, restored.id)
+            assertNull(restored.source)
             original.writeText("a newer crash")
             store.acknowledgeBatch(restored)
             assertTrue(original.exists()) // changed source must remain
             val retry = store.prepareBatch()
+            assertNull(retry.source)
             store.acknowledgeBatch(retry)
             assertFalse(original.exists())
             assertFalse(File(legacy, "batch-id").exists())

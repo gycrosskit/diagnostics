@@ -13,6 +13,23 @@ import kotlin.test.*
 class DiagnosticStoreTest {
     private val small = DiagnosticLimits(maxLogBytes = 64, maxLogFiles = 2, maxReportBytes = 64, maxReports = 2)
 
+    @Test fun emptyBatchHasNoFreezeOrReuseEvidence() = inDirectory { root ->
+        val store = DiagnosticStore(root.toString(), small)
+        try {
+            repeat(2) {
+                val empty = store.prepareBatch()
+                assertEquals("empty", empty.id)
+                assertTrue(empty.files.isEmpty())
+                assertNull(empty.source)
+            }
+            store.append("first")
+            val frozen = store.prepareBatch()
+            assertEquals(DiagnosticBatchSource.FROZEN, frozen.source)
+            store.acknowledgeBatch(frozen)
+            assertNull(store.prepareBatch().source)
+        } finally { store.close() }
+    }
+
     @Test fun rollingAndUtf8NeverExceedLimits() = inDirectory { root ->
         val store = DiagnosticStore(root.toString(), small)
         store.append("A".repeat(55)); store.append("B".repeat(55)); store.append("C".repeat(55))
@@ -33,16 +50,19 @@ class DiagnosticStoreTest {
         store.append("old log")
         assertTrue(store.recordReport(ReportKind.CRASH, "original crash"))
         val batch = store.prepareBatch()
+        assertEquals(DiagnosticBatchSource.FROZEN, batch.source)
         store.append("new log")
         assertTrue(store.recordReport(ReportKind.HANG, "new hang"))
         val retry = store.prepareBatch()
         assertEquals(batch.id, retry.id); assertEquals(batch.files, retry.files)
+        assertEquals(DiagnosticBatchSource.REUSED, retry.source)
         val exported = store.exportBatch(batch, exports.toString())
         store.deleteExported(exported)
         assertEquals("new log\n", read(Path(root, "log_0.txt")))
         assertEquals(1, store.pendingReportCount())
         val next = store.prepareBatch()
         assertNotEquals(batch.id, next.id)
+        assertEquals(DiagnosticBatchSource.FROZEN, next.source)
         assertFails { store.deleteExported(exported) }
         assertEquals(2, next.files.size)
         store.close()
@@ -56,7 +76,9 @@ class DiagnosticStoreTest {
         val invalidDestination = Path(base, "file")
         fs.sink(invalidDestination).buffered().use { it.writeString("file") }
         assertFails { store.exportBatch(batch, invalidDestination.toString()) }
-        assertEquals(batch.files, store.prepareBatch().files)
+        val retry = store.prepareBatch()
+        assertEquals(batch.files, retry.files)
+        assertEquals(DiagnosticBatchSource.REUSED, retry.source)
         val export = store.exportBatch(batch, Path(base, "exports").toString())
         fs.sink(Path(export.path)).buffered().use { it.writeString("corrupt") }
         assertFails { store.deleteExported(export) }
@@ -83,6 +105,7 @@ class DiagnosticStoreTest {
         assertEquals(2, reopened.pendingReportCount())
         assertFails { reopened.exportBatch(batch, Path(base, "exports").toString()) }
         val fresh = reopened.prepareBatch()
+        assertEquals(DiagnosticBatchSource.REUSED, fresh.source)
         val export = reopened.exportBatch(fresh, Path(base, "exports").toString())
         reopened.deleteExported(export)
         assertEquals(1, reopened.pendingReportCount())
@@ -98,6 +121,7 @@ class DiagnosticStoreTest {
         store.append("frozen log")
         store.recordReport(ReportKind.CRASH, "frozen crash")
         val original = store.prepareBatch()
+        assertEquals(DiagnosticBatchSource.FROZEN, original.source)
         val reader = store.openFile(original, original.files.first().id)
         assertFails { reader.read(65537) }
         reader.close()
@@ -108,6 +132,7 @@ class DiagnosticStoreTest {
         val restored = store.prepareBatch()
         assertEquals(original.id, restored.id)
         assertEquals(original.files, restored.files)
+        assertNull(restored.source)
         assertFails { store.acknowledgeBatch(original) }
         restored.files.forEach { file ->
             val stream = store.openFile(restored, file.id)
@@ -123,12 +148,28 @@ class DiagnosticStoreTest {
             assertEquals(read(Path(root, "pending", file.name)), bytes.toByteArray().decodeToString())
         }
         // 模拟部分上传成功后重试：未确认之前完整批次仍在。
-        assertEquals(restored.files, store.prepareBatch().files)
+        val retry = store.prepareBatch()
+        assertEquals(restored.files, retry.files)
+        assertEquals(DiagnosticBatchSource.REUSED, retry.source)
         store.append("later log")
         store.acknowledgeBatch(restored)
         assertEquals("later log\n", read(Path(root, "log_0.txt")))
         assertFails { store.acknowledgeBatch(restored) }
         store.close()
+    }
+
+    @Test fun partialFreezeFailureDoesNotClaimCompletedFreeze() = inDirectory { root ->
+        val store = DiagnosticStore(root.toString(), small)
+        try {
+            store.append("old".repeat(18))
+            store.append("new".repeat(18))
+            fs.createDirectories(Path(root, "pending", "log_1.txt"))
+            assertFails { store.prepareBatch() }
+            val recovered = store.prepareBatch()
+            assertEquals(listOf("log_0.txt"), recovered.files.map { it.name })
+            assertNull(recovered.source)
+            assertEquals("old".repeat(18) + "\n", read(Path(root, "log_1.txt")))
+        } finally { store.close() }
     }
 
     @Test fun reportNotificationFollowsDiskSuccessAndAllowsReentry() = inDirectory { root ->

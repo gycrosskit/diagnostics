@@ -32,6 +32,7 @@ class DiagnosticStore @Throws(Exception::class) constructor(rootDirectory: Strin
     private val pending: Path
     private val owner = Any()
     private var closed = false
+    private var lastPreparedBatch: DiagnosticBatch? = null
 
     init {
         requireAbsolute(rootDirectory)
@@ -75,6 +76,7 @@ class DiagnosticStore @Throws(Exception::class) constructor(rootDirectory: Strin
     @Throws(Exception::class)
     fun prepareBatch(): DiagnosticBatch = lock.locked {
         checkOpen()
+        var source: DiagnosticBatchSource? = null
         var frozen = files(pending)
         if (frozen.isEmpty() && legacySources.isNotEmpty()) {
             importLegacyBatch()
@@ -95,15 +97,20 @@ class DiagnosticStore @Throws(Exception::class) constructor(rootDirectory: Strin
             if (selected.isNotEmpty()) {
                 writeId(newId())
                 selected.forEach { platformMove(it, Path(pending, it.name)) }
+                source = DiagnosticBatchSource.FROZEN
             }
             frozen = files(pending)
         }
         check(frozen.size <= limits.maxBatchFiles && frozen.sumOf { size(it) } <= limits.maxBatchBytes) {
             "已有批次超过当前容量配置，保留文件"
         }
-        DiagnosticBatch(if (frozen.isEmpty()) "empty" else readId(), frozen.map {
-            DiagnosticFile(it.name, size(it))
-        }, owner)
+        val id = if (frozen.isEmpty()) "empty" else readId()
+        val snapshot = frozen.map { DiagnosticFile(it.name, size(it)) }
+        // 重启、历史导入或不完整冻结没有本实例已返回回执作证，不能猜成本次冻结或复用。
+        if (source == null && snapshot.isNotEmpty() && lastPreparedBatch?.let { it.id == id && it.files == snapshot } == true) {
+            source = DiagnosticBatchSource.REUSED
+        }
+        DiagnosticBatch(id, snapshot, owner, source).also { lastPreparedBatch = it }
     }
 
     /** 流式生成标准 POSIX ustar 单文件归档；全部成功后才公开 .tar 文件。失败保留 pending。 */
@@ -373,6 +380,9 @@ data class DiagnosticLimits @Throws(IllegalArgumentException::class) constructor
 
 /** 报告存储分类；内容和启用策略由宿主提供，SYSTEM 不代表已经解析。 */
 enum class ReportKind { CRASH, HANG, SYSTEM }
+
+/** 本次 prepareBatch 可确认的选择来源；无法确认时 DiagnosticBatch.source 为 null。 */
+enum class DiagnosticBatchSource { FROZEN, REUSED }
 /**
  * 冻结批次文件的不可变描述，不公开私有目录。
  * @property name 短文件名，同时作为批次内文件 id。
@@ -387,8 +397,11 @@ data class DiagnosticFile(val name: String, val size: Long) {
  * @property id 批次稳定标识，重试复用；空批次为 empty。
  * @property files 按文件名排序的只读快照，不含文件路径。
  * @property totalBytes 所有文件字节数之和。
+ * @property source 本次完成活动文件冻结为 FROZEN；同实例重复选择相同已观察批次为 REUSED。
+ * 空批次、首次历史导入/重启恢复等没有足够证据时为 null，不影响上传或确认规则。
  */
-class DiagnosticBatch internal constructor(val id: String, files: List<DiagnosticFile>, internal val owner: Any) {
+class DiagnosticBatch internal constructor(val id: String, files: List<DiagnosticFile>, internal val owner: Any, val source: DiagnosticBatchSource?) {
+    internal constructor(id: String, files: List<DiagnosticFile>, owner: Any) : this(id, files, owner, null)
     val files: List<DiagnosticFile> = files.toList()
     val totalBytes: Long get() = files.sumOf { it.size }
 }
