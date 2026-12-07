@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.0.8
+
+- Maven/KMP 的 `prepareBatch()` 返回可选批次来源，区分本次冻结、同实例复用和未知。批次选择、文件、上传确认和删除合同沿用原策略。
+- iOS Git Pods / Swift Package 和 Harmony 私仓 HAR 沿用 `1.0.7`。
+
 ## 1.0.7 （全渠道统一候选）
 
 - 统一 Maven、四个 iOS Git Pods / Swift Package 和三个私仓 HAR 为 `1.0.7`，Bugly/Umeng 精确依赖同版 Core；保留旧 Tag、制品、摘要和记录。

@@ -4,17 +4,17 @@
 .gitattributes[FV5T]: F:约束文本检出为LF以保持AOCI原始字节基线跨平台一致 | R:- | A:- | S:二进制由Git自动识别不转换
 .gitignore[FV4T]: F:排除构建缓存、平台产物及机器本地MCP配置 | R:- | A:- | S:-
 AGENTS.md[SG7S]: F:规定诊断组件评审、存储所有权、隐私边界及AOCI认知维护合同 | R:code:docs/开发与验证.md | A:- | S:只按确认的稳定原批次删除，采集错误不得改变HTTP流或业务结果；原始凭据不得进入日志
-CHANGELOG.md[SV4T]: F:记录诊断功能及各渠道版本候选和发布状态 | R:code:README.md | A:- | S:1.0.7为统一候选，旧Tag及制品身份不可覆盖
+CHANGELOG.md[SV4T]: F:记录批次来源及Maven与原生渠道的版本准备和历史发布状态 | R:code:README.md | A:- | S:1.0.8仅更新Maven，Pods/SPM及HAR沿用1.0.7，旧制品不可覆盖
 GYDiagnosticsBugly.podspec[FV7T]: F:声明iOS Bugly适配Pod、共享Core精确版本及固定厂商SDK依赖 | R:code:GYDiagnosticsSdk.podspec | A:GYDiagnosticsBugly,GYDiagnosticsProvider | S:供应商模块统一名GYDiagnosticsProvider且互斥；不用DefaultStorage以免与宿主静态MMKV冲突
 GYDiagnosticsNative.podspec[FV6T]: F:将MetricKit与NSException Swift采集器打包为iOS14起Git Pod | R:code:ios-support/GYDiagnosticCollector.swift | A:GYDiagnosticsNative | S:原生包独立安装，Maven不能代替它
 GYDiagnosticsSdk.podspec[FV6T]: F:声明iOS15起的供应商中性SDK配置和生命周期Core Pod | R:code:GYDiagnosticsBugly.podspec,code:GYDiagnosticsUmeng.podspec | A:GYDiagnosticsSdk | S:-
 GYDiagnosticsUmeng.podspec[FV7T]: F:声明友盟适配Pod、精确Core版本和UMCommon/UMDevice/UMAPM固定依赖 | R:code:GYDiagnosticsSdk.podspec | A:GYDiagnosticsUmeng,GYDiagnosticsProvider | S:公开vendor头通过non-modular include设置编译，不能与另一个同名Provider模块并装
 LICENSE[SG3M]: F:声明Apache2.0许可的使用、分发、专利及免责条件 | R:- | A:- | S:-
 Package.swift[FV6T]: F:将ios-support声明为iOS14起的独立Swift原生采集库 | R:code:ios-support/GYDiagnosticCollector.swift | A:GYDiagnosticsNative | S:SPM仅原生采集，不包含可选供应商适配Pod
-README.md[SG8M]: F:说明诊断存储、三端采集、渠道与未发布批次来源候选 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md,code:docs/可选诊断SDK.md | A:- | S:来源仅解释所传批次，不证明故障时间覆盖或改变上传时机；默认none，隐私、分享上传及确认归宿主；源码候选和发布消费分开
+README.md[SG8M]: F:说明诊断存储、三端采集及Maven批次来源候选和渠道配套 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md,code:docs/可选诊断SDK.md | A:- | S:Maven1.0.8候选三端KMP含来源，原生Pods/SPM和HAR保留1.0.7；来源只解释所传批次，不证明故障覆盖或改变上传；默认none，隐私与确认归宿主，发布消费须另验
 SOURCE.md[SG4T]: F:记录宿主授权来源、通用实现归属及Apache许可范围 | R:code:LICENSE | A:- | S:许可只覆盖本仓通用实现，业务策略和上传未移入组件
 VALIDATION.md[SV4S]: F:保存历史发布、归档摘要、公开Maven及跨端独立消费验收证据 | R:code:README.md | A:- | S:历史精确版本不证明当前候选、系统投递或设备业务验收
-build.gradle.kts[FV6T]: F:固定Kotlin和AGP并为各模块配置可覆盖组版本、Maven许可与主页 | R:code:settings.gradle.kts | A:- | S:默认候选1.0.7，GROUP和VERSION可由受信构建覆盖
+build.gradle.kts[FV6T]: F:固定Kotlin和AGP并为各模块配置可覆盖组版本、Maven许可与主页 | R:code:settings.gradle.kts | A:- | S:Maven默认候选1.0.8，GROUP和VERSION可由构建环境覆盖，不决定原生渠道版本
 gradle.properties[FV4T]: F:配置UTF8 Gradle堆、AndroidX、Native不可用目标处理和单worker | R:- | A:- | S:-
 gradlew[EV4S]: F:解析Java环境和平台路径后启动Gradle Wrapper | R:code:gradle/wrapper/gradle-wrapper.properties | A:GradleWrapperMain | S:-
 gradlew.bat[EV4T]: F:在Windows选择Java并启动Gradle Wrapper | R:code:gradle/wrapper/gradle-wrapper.properties | A:GradleWrapperMain | S:-
@@ -193,7 +193,7 @@ UmengConfigurationTest.kt[TO7M]: F:核验友盟真实初始化顺序、品牌环
 原生采集接入.md[SG6T]: F:说明Android ANR/native历史、独立Swift采集器及OHOS watcher的宿主接线与历史边界 | R:code:docs/功能与平台差异.md | A:- | S:系统历史与watchdog不等价，ANR后台close会等IO而native collector丢迟数据不等；隐私与调度归宿主
 可选诊断SDK.md[SS8S]: F:维护三端供应商选择、隐私授权、配置范围、原生装配及能力差异合同 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/sdk/DiagnosticSdkRuntime.kt,code:GYDiagnosticsSdk.podspec | A:- | S:none不引供应商，能力关不等于去二进制；iOS同名Provider只链一个且按module名静态framework；OHOS首次快照/Promise不热重配，不承诺撤回停采
 完整审查.md[SQ4T]: F:保留rc.5源码审查修复、冻结归档摘要与独立远程消费历史证据 | R:code:VALIDATION.md | A:- | S:历史源码测试与远程消费者分别计数，不证明设备采集、后台递送或当前候选通过
-开发与验证.md[SV7T]: F:提供生产构建、批次来源定向回归和独立消费入口 | R:code:scripts/build.sh,code:docs/持续集成.md | A:- | S:定向JVM使用真实Store临时IO，不启动SDK；Kotlin和Swift探针同步不等于已编译；AOCI排除生产Logs目录，修改iOS日志须直接读源码
+开发与验证.md[SV7T]: F:提供生产构建、批次来源定向回归及分渠道精确消费入口 | R:code:scripts/build.sh,code:docs/持续集成.md | A:- | S:Gradle默认Maven1.0.8而SwiftPM和原生保留1.0.7；JVM使用真实Store临时IO，探针同步不等于编译；AOCI排除生产Logs目录，改iOS日志须直接读源码
 持续集成.md[SV7T]: F:规定各模块源码、归档、公开Maven和独立平台消费者的证据及版本门禁 | R:code:docs/开发与验证.md,code:verification/check-maven.py | A:- | S:三供应商真实R8与SPI保留单独验收，staging依赖闭包不代替公开消费，历史Actions只复现旧版
 接入指南.md[SG7S]: F:说明稳定批次来源、流式上传、采集和显式确认接线 | R:code:docs/机制接入.md,code:docs/原生采集接入.md | A:- | S:来源缺失按未知，不能按宿主首次调用或上传失败猜测；只作日志不改接续上传和确认判据；单目录单实例、后台先脱敏，EOF和close不证明服务端接收
 机制接入.md[SG8S]: F:说明写入屏障、历史目录迁移、原子快照、轮转安全导出及Native异常机制 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticReadSnapshot.kt | A:- | S:旧冻结整批容量不足保留不拆，确认删除逐字节匹配旧原件；快照借reader必须由owner关闭，输出路径不能覆盖任何含已删源的别名
@@ -315,9 +315,9 @@ test_jitpack_install.py[TV8S]: F:以离线冻结归档回归JitPack安装身份�
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/verification-consumer/===
 SwiftConsumer.swift[TO7T]: F:验证KLIB导出Swift的批次来源、Store、回调和文件确认API | R:code:verification-consumer/build.gradle.kts | A:frozenBatchSource,makeVerifiedRecorder,makeVerifiedStore,makeNotifyingRecorder,readFrozenFile | S:不启动系统采集；读取失败关闭reader并抛出，不确认原批次，来源为空映射unknown
-build.gradle.kts[FV8T]: F:以远端固定版本构建四端消费者并按历史API启用网络、闭环、供应商和R8验证 | R:code:verification-consumer/settings.gradle.kts | A:- | S:历史rc按能力选择源集；供应商none/单实现只验证SPI不初始化SDK，不能把本地源码替换当远程消费
+build.gradle.kts[FV8T]: F:默认消费Maven1.0.8并按历史API启用四端网络、闭环及供应商验证 | R:code:verification-consumer/settings.gradle.kts | A:- | S:diagnosticsVersion覆盖默认值，历史rc按能力选源集；none或单供应商只验证SPI不初始化SDK，本地源码接线不算远程消费
 gradle.properties[FV4T]: F:限制独立消费者Gradle堆2G、单worker并启用AndroidX | R:code:verification-consumer/build.gradle.kts | A:- | S:-
-settings.gradle.kts[FV7T]: F:将诊断坐标排他解析到指定远端Maven并按版本/开关登记R8消费者 | R:code:verification-consumer/build.gradle.kts | A:- | S:禁止项目仓库，默认JitPack而非includeBuild；旧rc不启用未发布供应商入口
+settings.gradle.kts[FV7T]: F:将诊断坐标排他解析到指定远端Maven并按版本与开关登记R8消费者 | R:code:verification-consumer/build.gradle.kts | A:- | S:默认版本1.0.8和JitPack，禁止项目仓库且不使用includeBuild；旧rc不启用未发布供应商入口
 verify-r8.py[TV8T]: F:检查真实压缩APK的SPI描述、DEX和mapping中供应商实现完整保名 | R:code:verification-consumer/r8-app/build.gradle.kts | A:verify,self_test | S:none必须零工厂，其余恰好一个匹配供应商；合成self-test仅证明检查器拒绝能力，不是R8或SDK执行证据
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/verification-consumer/ios-native/===
