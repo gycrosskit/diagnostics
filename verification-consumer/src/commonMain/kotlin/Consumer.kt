@@ -1,5 +1,8 @@
 package consumer
 import io.github.gycrosskit.diagnostics.*
+
+fun preparedBatchSource(batch: DiagnosticBatch): DiagnosticBatchSource? = batch.source
+
 @Throws(Exception::class)
 fun exportDiagnostics(root: String, target: String): String {
     val store = DiagnosticStore(root)

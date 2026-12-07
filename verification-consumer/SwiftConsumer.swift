@@ -1,5 +1,9 @@
 import DiagnosticsConsumer
 
+func frozenBatchSource(batch: Diagnostics_coreDiagnosticBatch) -> String {
+    batch.source?.name ?? "unknown"
+}
+
 // 只验证已发布 KLIB 经 Framework 导出的 Swift 错误契约，不启动系统采集器。
 @available(iOS 14.0, *)
 func makeVerifiedRecorder(store: Diagnostics_coreDiagnosticStore) -> GYMetricKitRecorder {
