@@ -12,7 +12,7 @@ Android/iOS/OHOS 共用 Kotlin core；Swift 从 KLIB 导出读取新属性，现
 
 ## 版本配套与历史准备
 
-本次候选只更新 Maven 到 `1.0.8`。iOS Git Pods / Swift Package 及三个 Harmony 私仓 HAR 沿用 `1.0.7`。原生采集器和 ArkTS 入口保持原配套，Bugly/Umeng HAR 继续依赖 Core `1.0.7`。Maven 经 `component-ci/release` 归档发布，匿名核验 GitHub 发布资产后再验证 JitPack 消费。
+本轮 Harmony 私仓 Core/Bugly/Umeng HAR 配对候选为 `1.0.9`，最低兼容 API20（6.0.0），target 保持 API22（6.0.2）；Bugly/Umeng 精确依赖 Core `1.0.9`。受管入口要求 Maven `1.0.9` 与 `har-1.0.9` 同 SHA，Maven 仅配对构建/校验，本轮只上传私有 OHPM，不上传 Maven，也不发布 iOS Git Pods / Swift Package（保持 `1.0.7`）。已占用 `1.0.8` Tag 不重定向。SDK、产物最低版本与远程精确消费尚待验收，原生采集器与 ArkTS 公开行为保持。
 
 > 历史准备记录：2026-10-24 版本准备：Maven、四个 iOS Git Pods 和三个 OHOS HAR 的版本元数据统一为 `1.0.0` 未发布候选，Gradle consumer 默认版本同步为 `1.0.0`。下方 rc.19 / rc.20 安装示例及已发布证据保留，不能作为 1.0.0 已发布证明；候选公开消费须等精确 tag / Release / Registry 验收。
 
@@ -138,7 +138,7 @@ dependencyResolutionManagement {
 implementation("com.github.gycrosskit.diagnostics:diagnostics-core:1.0.8")
 ```
 
-以上 Maven `1.0.8` 是待验收候选。iOS 原生采集继续使用 `1.0.7` 下的 `GYDiagnosticsNative` Swift Package product 或同版 Git Pods。所有 diagnostics Pods 使用同一个 Git source/tag；不要同时把 `ios-support` 源码手动加入宿主 target。添加 Maven 依赖不会安装 Swift 采集器，新旧 Swift API 共用进程采集所有者，不能同时启动。详见[原生采集接入](docs/原生采集接入.md)。
+以上为上一轮 Maven `1.0.8` 待验收候选坐标；本轮 `1.0.9` Maven 仅配对构建/校验，不发布或替换此安装示例。iOS 原生采集继续使用 `1.0.7` 下的 `GYDiagnosticsNative` Swift Package product 或同版 Git Pods。所有 diagnostics Pods 使用同一个 Git source/tag；不要同时把 `ios-support` 源码手动加入宿主 target。添加 Maven 依赖不会安装 Swift 采集器，新旧 Swift API 共用进程采集所有者，不能同时启动。详见[原生采集接入](docs/原生采集接入.md)。
 
 ## 最小使用
 

@@ -4,17 +4,17 @@
 .gitattributes[FV5T]: F:约束文本检出为LF以保持AOCI原始字节基线跨平台一致 | R:- | A:- | S:二进制由Git自动识别不转换
 .gitignore[FV4T]: F:排除构建缓存、平台产物及机器本地MCP配置 | R:- | A:- | S:-
 AGENTS.md[SG7S]: F:规定诊断组件评审、存储所有权、隐私边界及AOCI认知维护合同 | R:code:docs/开发与验证.md | A:- | S:只按确认的稳定原批次删除，采集错误不得改变HTTP流或业务结果；原始凭据不得进入日志
-CHANGELOG.md[SV4T]: F:记录批次来源及Maven与原生渠道的版本准备和历史发布状态 | R:code:README.md | A:- | S:1.0.8仅更新Maven，Pods/SPM及HAR沿用1.0.7，旧制品不可覆盖
+CHANGELOG.md[SV4T]: F:记录批次来源与API20 HAR配对候选及历史渠道版本 | R:code:README.md | A:- | S:1.0.9只上传OHPM，Maven仅配对构建，iOS渠道保留1.0.7且不覆盖旧Tag
 GYDiagnosticsBugly.podspec[FV7T]: F:声明iOS Bugly适配Pod、共享Core精确版本及固定厂商SDK依赖 | R:code:GYDiagnosticsSdk.podspec | A:GYDiagnosticsBugly,GYDiagnosticsProvider | S:供应商模块统一名GYDiagnosticsProvider且互斥；不用DefaultStorage以免与宿主静态MMKV冲突
 GYDiagnosticsNative.podspec[FV6T]: F:将MetricKit与NSException Swift采集器打包为iOS14起Git Pod | R:code:ios-support/GYDiagnosticCollector.swift | A:GYDiagnosticsNative | S:原生包独立安装，Maven不能代替它
 GYDiagnosticsSdk.podspec[FV6T]: F:声明iOS15起的供应商中性SDK配置和生命周期Core Pod | R:code:GYDiagnosticsBugly.podspec,code:GYDiagnosticsUmeng.podspec | A:GYDiagnosticsSdk | S:-
 GYDiagnosticsUmeng.podspec[FV7T]: F:声明友盟适配Pod、精确Core版本和UMCommon/UMDevice/UMAPM固定依赖 | R:code:GYDiagnosticsSdk.podspec | A:GYDiagnosticsUmeng,GYDiagnosticsProvider | S:公开vendor头通过non-modular include设置编译，不能与另一个同名Provider模块并装
 LICENSE[SG3M]: F:声明Apache2.0许可的使用、分发、专利及免责条件 | R:- | A:- | S:-
 Package.swift[FV6T]: F:将ios-support声明为iOS14起的独立Swift原生采集库 | R:code:ios-support/GYDiagnosticCollector.swift | A:GYDiagnosticsNative | S:SPM仅原生采集，不包含可选供应商适配Pod
-README.md[SG8M]: F:说明诊断存储、三端采集及Maven批次来源候选和渠道配套 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md,code:docs/可选诊断SDK.md | A:- | S:Maven1.0.8候选三端KMP含来源，原生Pods/SPM和HAR保留1.0.7；来源只解释所传批次，不证明故障覆盖或改变上传；默认none，隐私与确认归宿主，发布消费须另验
+README.md[SG8M]: F:说明诊断采集存储、批次来源与API20 HAR配对及渠道边界 | R:code:docs/功能与平台差异.md,code:docs/接入指南.md,code:docs/可选诊断SDK.md | A:- | S:三个HAR1.0.9与Maven Tag同SHA但本轮不上传Maven；Pods/SPM保持1.0.7；默认none，隐私确认归宿主，source不改变上传判据
 SOURCE.md[SG4T]: F:记录宿主授权来源、通用实现归属及Apache许可范围 | R:code:LICENSE | A:- | S:许可只覆盖本仓通用实现，业务策略和上传未移入组件
 VALIDATION.md[SV4S]: F:保存历史发布、归档摘要、公开Maven及跨端独立消费验收证据 | R:code:README.md | A:- | S:历史精确版本不证明当前候选、系统投递或设备业务验收
-build.gradle.kts[FV6T]: F:固定Kotlin和AGP并为各模块配置可覆盖组版本、Maven许可与主页 | R:code:settings.gradle.kts | A:- | S:Maven默认候选1.0.8，GROUP和VERSION可由构建环境覆盖，不决定原生渠道版本
+build.gradle.kts[FV6T]: F:固定Kotlin和AGP并配置可覆盖Maven组版本与许可 | R:code:settings.gradle.kts | A:- | S:默认1.0.9供HAR配对构建，GROUP和VERSION可覆盖，不决定iOS渠道发布
 gradle.properties[FV4T]: F:配置UTF8 Gradle堆、AndroidX、Native不可用目标处理和单worker | R:- | A:- | S:-
 gradlew[EV4S]: F:解析Java环境和平台路径后启动Gradle Wrapper | R:code:gradle/wrapper/gradle-wrapper.properties | A:GradleWrapperMain | S:-
 gradlew.bat[EV4T]: F:在Windows选择Java并启动Gradle Wrapper | R:code:gradle/wrapper/gradle-wrapper.properties | A:GradleWrapperMain | S:-
@@ -189,11 +189,11 @@ io.github.gycrosskit.diagnostics.sdk.AndroidDiagnosticSdkFactory[FE6T]: F:登记
 UmengConfigurationTest.kt[TO7M]: F:核验友盟真实初始化顺序、品牌环境维度、关闭性能、日志标识与分片及SPI准入 | R:code:diagnostics-umeng/src/androidMain/kotlin/io/github/gycrosskit/diagnostics/umeng/UmengDiagnosticSdkBridge.kt | A:UmengConfigurationTest | S:缺凭据或全部能力关闭不改变handler或创建缓存，SDK构造前已有Android Main dispatcher
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/docs/===
-功能与平台差异.md[SG8S]: F:维护诊断三端归属、批次来源候选和验证边界 | R:code:README.md,code:docs/机制接入.md,code:docs/可选诊断SDK.md | A:- | S:source是本次选择证据，恢复首次未知后再次相同快照可复用；三端Store共用Kotlin，不虚构ArkTS批次桥；真实消费与App导出未验收不能用JVM替代
+功能与平台差异.md[SG8S]: F:维护三端诊断、批次来源和API20配对候选及验证边界 | R:code:README.md,code:docs/机制接入.md,code:docs/可选诊断SDK.md | A:- | S:Store共用Kotlin不虚构ArkTS批次桥；source只证明本次选择，真实消费和App导出不能由JVM替代；API22历史不代算API20
 原生采集接入.md[SG6T]: F:说明Android ANR/native历史、独立Swift采集器及OHOS watcher的宿主接线与历史边界 | R:code:docs/功能与平台差异.md | A:- | S:系统历史与watchdog不等价，ANR后台close会等IO而native collector丢迟数据不等；隐私与调度归宿主
-可选诊断SDK.md[SS8S]: F:维护三端供应商选择、隐私授权、配置范围、原生装配及能力差异合同 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/sdk/DiagnosticSdkRuntime.kt,code:GYDiagnosticsSdk.podspec | A:- | S:none不引供应商，能力关不等于去二进制；iOS同名Provider只链一个且按module名静态framework；OHOS首次快照/Promise不热重配，不承诺撤回停采
+可选诊断SDK.md[SS8S]: F:维护三端供应商选择、隐私准入、能力差异与原生产物边界 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/sdk/DiagnosticSdkRuntime.kt,code:GYDiagnosticsSdk.podspec | A:- | S:固定厂商HAR声明最低12不证明设备上报；none不引供应商，iOS同名Provider互斥，OHOS首次Promise不热重配且未承诺撤回停采
 完整审查.md[SQ4T]: F:保留rc.5源码审查修复、冻结归档摘要与独立远程消费历史证据 | R:code:VALIDATION.md | A:- | S:历史源码测试与远程消费者分别计数，不证明设备采集、后台递送或当前候选通过
-开发与验证.md[SV7T]: F:提供生产构建、批次来源定向回归及分渠道精确消费入口 | R:code:scripts/build.sh,code:docs/持续集成.md | A:- | S:Gradle默认Maven1.0.8而SwiftPM和原生保留1.0.7；JVM使用真实Store临时IO，探针同步不等于编译；AOCI排除生产Logs目录，改iOS日志须直接读源码
+开发与验证.md[SV7T]: F:提供受管构建、定向回归及API20配对产物精确消费入口 | R:code:scripts/build.sh,code:docs/持续集成.md | A:- | S:Maven1.0.9仅配对构建不上传；归档需核对OHPM和生成模块最低版本，JVM或合成HAR不代算SDK
 持续集成.md[SV7T]: F:规定各模块源码、归档、公开Maven和独立平台消费者的证据及版本门禁 | R:code:docs/开发与验证.md,code:verification/check-maven.py | A:- | S:三供应商真实R8与SPI保留单独验收，staging依赖闭包不代替公开消费，历史Actions只复现旧版
 接入指南.md[SG7S]: F:说明稳定批次来源、流式上传、采集和显式确认接线 | R:code:docs/机制接入.md,code:docs/原生采集接入.md | A:- | S:来源缺失按未知，不能按宿主首次调用或上传失败猜测；只作日志不改接续上传和确认判据；单目录单实例、后台先脱敏，EOF和close不证明服务端接收
 机制接入.md[SG8S]: F:说明写入屏障、历史目录迁移、原子快照、轮转安全导出及Native异常机制 | R:code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticStore.kt,code:diagnostics-core/src/commonMain/kotlin/io/github/gycrosskit/diagnostics/DiagnosticReadSnapshot.kt | A:- | S:旧冻结整批容量不足保留不拆，确认删除逐字节匹配旧原件；快照借reader必须由owner关闭，输出路径不能覆盖任何含已删源的别名
@@ -239,13 +239,13 @@ MetricKitOwnership.swift[MR8T]: F:以锁和单进程owner协调新旧MetricKit�
 app.json5[FV3T]: F:声明鸿蒙诊断工程应用bundle和内部版本 | R:code:ohos-sdk/build-profile.json5 | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/bugly/===
-CHANGELOG.md[SV4T]: F:记录鸿蒙Bugly适配版本候选及历史发布变更 | R:code:ohos-sdk/bugly/README.md | A:- | S:-
+CHANGELOG.md[SV4T]: F:记录Bugly API20同版Core配对候选和历史变更 | R:code:ohos-sdk/bugly/README.md | A:- | S:厂商0.7.2保持，Maven仅配对校验
 Index.ets[IE6T]: F:提供HAR统一工厂创建Bugly中性SDK实现 | R:code:ohos-sdk/bugly/src/main/ets/BuglyDiagnosticSdk.ets | A:createDiagnosticSdk | S:-
 LICENSE[SG3M]: F:声明Bugly适配HAR的Apache2.0许可与免责条件 | R:- | A:- | S:-
-README.md[SG5T]: F:说明私仓Bugly候选包的安装、同版Core依赖及宿主准入职责 | R:code:README.md | A:- | S:纯ArkTS包不携带第二份Kotlin runtime，安装不代表设备或厂商上报验收
+README.md[SG5T]: F:说明API20 Bugly HAR候选安装、同版Core与宿主准入 | R:code:README.md | A:- | S:三个HAR同版同SHA；不携第二份Kotlin runtime，安装非设备上报验收
 build-profile.json5[FV4T]: F:声明Bugly适配HAR的stageMode和默认HarmonyOS目标 | R:code:ohos-sdk/build-profile.json5 | A:- | S:-
 hvigorfile.ts[FV4T]: F:将Bugly适配模块接入Hvigor harTasks | R:code:ohos-sdk/bugly/build-profile.json5 | A:- | S:-
-oh-package.json5[FV6T]: F:声明Bugly候选HAR1.0.7、同版Core及固定厂商0.7.2依赖 | R:code:ohos-sdk/bugly/Index.ets | A:@gycrosskit/diagnostics-bugly | S:Core精确同版，不从宿主偶然依赖补供应商闭包
+oh-package.json5[FV6T]: F:声明Bugly HAR1.0.9与同版Core及厂商0.7.2依赖 | R:code:ohos-sdk/bugly/Index.ets | A:@gycrosskit/diagnostics-bugly | S:Core精确同版，不从宿主偶然依赖补闭包
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/bugly/src/main/ets/===
 BuglyDiagnosticSdk.ets[IO8T]: F:授权后按能力启动鸿蒙Bugly崩溃和TDLog远程日志并转发生命周期 | R:code:ohos-sdk/core/src/main/ets/DiagnosticSdk.ets | A:BuglyDiagnosticSdk | S:性能请求拒绝且显式禁性能/JS保护，版本环境映射DEBUG/GRAY/RELEASE；私有业务日志单卷5MiB/5天关console，前台同步配置后台flush；厂商自行持有崩溃及捞取任务
@@ -254,18 +254,18 @@ BuglyDiagnosticSdk.ets[IO8T]: F:授权后按能力启动鸿蒙Bugly崩溃和TDLo
 module.json5[FV4T]: F:声明DiagnosticsBugly为默认设备和平板HAR | R:- | A:DiagnosticsBugly | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/===
-build-profile.json5[FV6T]: F:配置API22 HarmonyOS产品和Core/Bugly/Umeng三个HAR模块 | R:code:ohos-sdk/core/build-profile.json5,code:ohos-sdk/bugly/build-profile.json5,code:ohos-sdk/umeng/build-profile.json5 | A:DiagnosticsCore,DiagnosticsBugly,DiagnosticsUmeng | S:target和compatible均6.0.2(22)，原生SDK依赖须同轮Core消费
+build-profile.json5[FV6T]: F:配置最低API20的Core Bugly Umeng三HAR产品 | R:code:ohos-sdk/core/build-profile.json5,code:ohos-sdk/bugly/build-profile.json5,code:ohos-sdk/umeng/build-profile.json5 | A:DiagnosticsCore,DiagnosticsBugly,DiagnosticsUmeng | S:target保持6.0.2(22)，compatible降6.0.0(20)，vendor须消费同轮Core产物
 hvigorfile.ts[FV4T]: F:将诊断鸿蒙根工程接入appTasks | R:code:ohos-sdk/build-profile.json5 | A:- | S:-
 oh-package.json5[FV4T]: F:声明纯ArkTS HAR工程模型版本和根依赖 | R:- | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/core/===
-CHANGELOG.md[SV4T]: F:记录鸿蒙中性SDK运行时和Module的候选及历史发布变更 | R:code:ohos-sdk/core/README.md | A:- | S:-
+CHANGELOG.md[SV4T]: F:记录Core API20配对候选与Runtime Module历史变更 | R:code:ohos-sdk/core/README.md | A:- | S:三HAR同版同SHA且不发布iOS渠道
 Index.ets[LE7T]: F:导出鸿蒙SDK中性协议、进程Runtime和Renderer Module | R:code:ohos-sdk/core/src/main/ets/DiagnosticSdk.ets,code:ohos-sdk/core/src/main/ets/DiagnosticSdkRuntime.ets,code:ohos-sdk/core/src/main/ets/DiagnosticSdkModule.ets | A:DiagnosticSdk,DiagnosticSdkConfiguration,DiagnosticSdkRuntime,DiagnosticSdkModule | S:-
 LICENSE[SG3M]: F:声明中性Core HAR的Apache2.0许可和免责条件 | R:- | A:- | S:-
-README.md[SG5T]: F:说明私仓Core候选安装及固定Renderer构建和宿主选择边界 | R:code:README.md | A:- | S:纯ArkTS不复制Kotlin runtime，构建固定Renderer2.29.1，发布和设备验收分开
+README.md[SG5T]: F:说明API20 Core候选安装与固定Renderer及宿主选择 | R:code:README.md | A:- | S:纯ArkTS不复制Kotlin runtime，Renderer2.29.1保持，Maven仅配对构建
 build-profile.json5[FV4T]: F:声明Core HAR的stageMode与默认HarmonyOS构建目标 | R:code:ohos-sdk/build-profile.json5 | A:- | S:-
 hvigorfile.ts[FV4T]: F:将诊断Core模块接入Hvigor harTasks | R:code:ohos-sdk/core/build-profile.json5 | A:- | S:-
-oh-package.json5[FV6T]: F:声明中性Core HAR候选1.0.7、许可与固定Renderer2.29.1 | R:code:ohos-sdk/core/Index.ets | A:@gycrosskit/diagnostics-core | S:-
+oh-package.json5[FV6T]: F:声明Core HAR1.0.9入口许可与固定Renderer2.29.1 | R:code:ohos-sdk/core/Index.ets | A:@gycrosskit/diagnostics-core | S:vendor依赖精确同版Core，不能混用旧发布产物
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/core/src/main/ets/===
 DiagnosticSdk.ets[LS7T]: F:定义鸿蒙供应商中性SDK配置、初始化日志和Ability生命周期协议 | R:code:ohos-sdk/core/src/main/ets/DiagnosticSdkRuntime.ets | A:DiagnosticSdk,DiagnosticSdkConfiguration | S:配置只在私有Module接线读取，不进入pageData或日志
@@ -279,13 +279,13 @@ module.json5[FV4T]: F:声明DiagnosticsCore为默认设备和平板HAR | R:- | A
 hvigor-config.json5[FV4T]: F:声明Harmony6.0.2 Hvigor工程模型和空执行配置 | R:- | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/umeng/===
-CHANGELOG.md[SV4T]: F:记录友盟HAR候选版本、InternalPlugin接入和历史发布变更 | R:code:ohos-sdk/umeng/README.md | A:- | S:-
+CHANGELOG.md[SV4T]: F:记录友盟API20配对候选与InternalPlugin历史变更 | R:code:ohos-sdk/umeng/README.md | A:- | S:固定Common analytics APM版本不升级
 Index.ets[IE6T]: F:通过统一工厂创建鸿蒙友盟诊断SDK | R:code:ohos-sdk/umeng/src/main/ets/UmengDiagnosticSdk.ets | A:createDiagnosticSdk | S:-
 LICENSE[SG3M]: F:声明友盟适配HAR的Apache2.0许可与免责条件 | R:- | A:- | S:-
-README.md[SG6T]: F:说明友盟私仓候选安装、同版Core及启动会话统计的隐私合同 | R:code:docs/可选诊断SDK.md | A:- | S:旧rc.16不含InternalPlugin修复；构建安装不代表厂商上报或真机验收
+README.md[SG6T]: F:说明API20友盟HAR安装及同版Core和会话隐私合同 | R:code:docs/可选诊断SDK.md | A:- | S:三HAR同版同SHA；旧rc.16无InternalPlugin修复，安装非厂商上报或设备通过
 build-profile.json5[FV4T]: F:声明友盟HAR stageMode和默认HarmonyOS目标 | R:code:ohos-sdk/build-profile.json5 | A:- | S:-
 hvigorfile.ts[FV4T]: F:将友盟适配模块接入harTasks | R:code:ohos-sdk/umeng/build-profile.json5 | A:- | S:-
-oh-package.json5[FV6T]: F:声明友盟候选HAR1.0.7、精确同版Core及固定Common/analytics/APM依赖 | R:code:ohos-sdk/umeng/Index.ets | A:@gycrosskit/diagnostics-umeng | S:Common1.2.0、analytics1.2.12、APM1.5.0按固定配套
+oh-package.json5[FV6T]: F:声明友盟HAR1.0.9同版Core与固定Common analytics APM | R:code:ohos-sdk/umeng/Index.ets | A:@gycrosskit/diagnostics-umeng | S:Common1.2.0 analytics1.2.12 APM1.5.0保持固定配套
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/umeng/src/main/ets/===
 UmengDiagnosticSdk.ets[IO8T]: F:通过Common公共入口注册InternalPlugin与ApmPlugin并执行宿主已授权的友盟初始化 | R:code:ohos-sdk/core/src/main/ets/DiagnosticSdk.ets | A:UmengDiagnosticSdk | S:拒绝性能和远程日志，授权须覆盖启动会话统计；避免SourcePlugin并关闭OAID/JS catch/blockHiLog/diskFree，SDK内建CPU内存崩溃上下文无法关闭，安装ID/版本参数未覆写
@@ -307,7 +307,7 @@ test-check-maven.py[TV7S]: F:以临时publication验证Maven完整性、意外�
 test-check-public-maven.py[TV7T]: F:离线Mock匿名HTTP验证Tag身份、坐标配对、摘要、ZIP CRC与sidecar缺失证据 | R:code:scripts/check-public-maven.py | A:main | S:错误摘要不能产生成功proof，缺高阶sidecar保持显式记录
 test-ios-sdk.sh[TV7T]: F:先运行厂商替身行为测试再静态链接编译真实中性与Bugly/Umeng Pod | R:code:ios-sdk/tests/run.sh,code:GYDiagnosticsSdk.podspec | A:- | S:真实Pod编译与替身测试证据独立，不启动真实供应商SDK
 test-jitpack-metadata.py[TV7T]: F:回归metadata归一化幂等、空资源边界、错误目标零写入和校验和刷新 | R:code:jitpack-metadata.py | A:PublicationContracts | S:零字节实体资源仍视为非空发布，不能删对应variant
-verify-ohos-sdk.py[TV8T]: F:核验唯一HAR的安全归档、纯ArkTS内容、精确版本依赖和源码字节并输出摘要 | R:code:scripts/build-ohos-sdk.sh | A:- | S:拒绝链接/重复路径与额外原生产物；metadata要求兼容SDK22和一致LICENSE，验证不等于上传或设备运行
+verify-ohos-sdk.py[TV8T]: F:核验HAR安全归档、源码许可、精确依赖及生成SDK元数据并输出摘要 | R:code:scripts/build-ohos-sdk.sh | A:- | S:OHPM兼容必须20且生成module最低60000020目标60002022；拒绝链接重复成员和额外runtime，校验不等于上传或设备运行
 verify-tagged-ios-sdk.rb[TV9S]: F:按不可变Tag远程消费四个Pod与SwiftPM并核对下载源码、锁文件和实际编译证据 | R:code:GYDiagnosticsNative.podspec,code:verification-consumer/ios-native/Package.swift | A:TaggedPodValidator | S:正式运行要求HEAD等于准确Tag；不能静默跳过编译或用本地path代替远端，check-only仅验证元数据合同，不是公开编译通过
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/tests/===
@@ -315,9 +315,9 @@ test_jitpack_install.py[TV8S]: F:以离线冻结归档回归JitPack安装身份�
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/verification-consumer/===
 SwiftConsumer.swift[TO7T]: F:验证KLIB导出Swift的批次来源、Store、回调和文件确认API | R:code:verification-consumer/build.gradle.kts | A:frozenBatchSource,makeVerifiedRecorder,makeVerifiedStore,makeNotifyingRecorder,readFrozenFile | S:不启动系统采集；读取失败关闭reader并抛出，不确认原批次，来源为空映射unknown
-build.gradle.kts[FV8T]: F:默认消费Maven1.0.8并按历史API启用四端网络、闭环及供应商验证 | R:code:verification-consumer/settings.gradle.kts | A:- | S:diagnosticsVersion覆盖默认值，历史rc按能力选源集；none或单供应商只验证SPI不初始化SDK，本地源码接线不算远程消费
+build.gradle.kts[FV8T]: F:默认消费配对Maven1.0.9并按历史API开启四端网络闭环及供应商验证 | R:code:verification-consumer/settings.gradle.kts | A:- | S:diagnosticsVersion可覆盖；本轮Maven未上传，须显式指候选产物；none或单供应商只验SPI不初始化SDK
 gradle.properties[FV4T]: F:限制独立消费者Gradle堆2G、单worker并启用AndroidX | R:code:verification-consumer/build.gradle.kts | A:- | S:-
-settings.gradle.kts[FV7T]: F:将诊断坐标排他解析到指定远端Maven并按版本与开关登记R8消费者 | R:code:verification-consumer/build.gradle.kts | A:- | S:默认版本1.0.8和JitPack，禁止项目仓库且不使用includeBuild；旧rc不启用未发布供应商入口
+settings.gradle.kts[FV7T]: F:配置诊断Maven排他来源并按版本与开关登记R8消费者 | R:code:verification-consumer/build.gradle.kts | A:- | S:默认1.0.9和JitPack，本轮配对未上传不等于可远端消费；不使用includeBuild
 verify-r8.py[TV8T]: F:检查真实压缩APK的SPI描述、DEX和mapping中供应商实现完整保名 | R:code:verification-consumer/r8-app/build.gradle.kts | A:verify,self_test | S:none必须零工厂，其余恰好一个匹配供应商；合成self-test仅证明检查器拒绝能力，不是R8或SDK执行证据
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/verification-consumer/ios-native/===
@@ -397,7 +397,7 @@ check-maven.py[TV9S]: F:核验Maven完整publication坐标、POM许可、variant
 kotlin_artifact.py[TV6T]: F:优先从Gradle缓存或项目构建目录提供固定Kotlin测试工具依赖 | R:code:verification/test_ohos_diagnostics_bridge.py | A:artifact | S:缺失依赖默认失败，仅显式resolve-dependencies才下载，不把下载当测试运行
 ohos-sdk.cjs[TO9M]: F:转译执行真实ArkTS Runtime、Module和厂商适配并回归隐私、冻结配置、并发失败、生命周期与页替换 | R:code:ohos-sdk/core/src/main/ets/DiagnosticSdkRuntime.ets,code:ohos-sdk/core/src/main/ets/DiagnosticSdkModule.ets | A:fixture,verify | S:只替换平台和供应商且不上传；显式boolean授权前零厂商调用，友盟只注册InternalPlugin+ApmPlugin并拒绝SourcePlugin；替身不证明厂商上报或设备运行
 test_ohos_diagnostics_bridge.py[TO8T]: F:用固定Kotlin/JVM工具编译真实OHOS桥和transport替身并执行协程契约回归 | R:code:verification/kotlin_artifact.py,code:verification/fixtures/diagnostics-bridge/DiagnosticsBridgeMain.kt | A:main | S:默认只用已解析依赖，需显式开关补下载；真实桥源码测试不等于OHOS设备运行
-test_ohos_sdk_archive.py[TV7T]: F:以合成HAR回归准确源码许可、API22依赖和禁止嵌入Kotlin运行时的检查 | R:code:scripts/verify-ohos-sdk.py | A:HarInventoryTest | S:合成归档仅验证检查器，不是Hvigor编译证据
+test_ohos_sdk_archive.py[TV7T]: F:以合成HAR验证API20元数据及生成模块最低目标版本和源码许可依赖门禁 | R:code:scripts/verify-ohos-sdk.py | A:HarInventoryTest | S:拒绝API22包元数据及缺失或错配生成module，合成归档不算Hvigor编译
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/verification/ci/===
 test_cache_contract.py[TV8M]: F:从固定可信CI源读取实际步骤并回归缓存、R8按SHA隔离、metadata恢复和Native独立选版合同 | R:code:scripts/ci-metadata-retry.py,code:scripts/ci-repositories.gradle | A:- | S:CI_AUTOMATION_ROOT必填，命令记录器替代编译；11类失败中仅准确Eazytec TCP超时有界重试，保留原失败日志，不重试编译测试
