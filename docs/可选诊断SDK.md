@@ -111,7 +111,7 @@ Android 启用第三方崩溃时先交出本地实时 handler，明确抛错恢�
 
 | 能力 | Android | iOS | OHOS |
 | --- | --- | --- | --- |
-| Bugly 崩溃 | Java / Native / ANR | CrashMonitor | 厂商原生崩溃采集，API 22+ |
+| Bugly 崩溃 | Java / Native / ANR | CrashMonitor | 固定厂商 HAR 声明最低 API12；组件候选最低 API20，设备另验 |
 | Bugly 远程回捞 | TDOS；可仅日志 | TDOS；可仅日志 | TDLog / TDDiag；可仅日志 |
 | 友盟崩溃 | Java / Native / ANR | crash 与 block 同一开关 | APM 崩溃能力 |
 | 友盟远程回捞 | ULog / U-APM；可仅日志 | UAPMLog；可仅日志 | 公开 SDK 无接口，明确 Unsupported |
@@ -125,4 +125,6 @@ Android 启用第三方崩溃时先交出本地实时 handler，明确抛错恢�
 
 源码验证入口为[统一远程验证（Jenkins）](https://github.com/gycrosskit/.github/blob/main/docs/统一远程验证.md)，验证合同包括：core 并发/授权/队列/脱敏测试，两个 Android 适配模块行为测试与 none/Bugly/友盟三组真实 R8 消费，真实 Native 编译与独立 Pod lint，OHOS Runtime/Module 和 Renderer 生命周期测试。候选冻结/私有消费与精确 Tag/候选公开消费分别按[发布流程](https://github.com/gycrosskit/.github/blob/main/docs/发布流程.md)使用独立 package/release Job；冻结归档与公开 Maven 全量校验后，由 `verification-consumer` 仅消费精确发布坐标；宿主另验证 none 和选中供应商工厂。
 
-rc.20 HAR 工程使用 HarmonyOS6.0.2 / API22 的 target/compatible 与 model，真实工具版本另记于 provenance。HAR 只接受真实 Hvigor `assembleHar` 输出并校验源码、版本、API22 和依赖；源码 ZIP 不算 HAR。OHPM 未审核上架前使用不可变 Release HAR，不能宣称 Registry 可用。源码测试、SDK 编译、远程消费、设备启动和真实后台回捞分别记录；无配置时不运行真实 SDK 上报。
+当前 `1.0.9` HAR 候选最低 API20、target API22，三个包同版同 SHA；固定 Bugly `0.7.2`、Common `1.2.0`、analytics `1.2.12`、APM `1.5.0` 的正式 HAR 均声明 compatible API12、生成 min `50000012`。Bugly/Common 含厂商 native 库，此声明不证明 API20 设备运行或后台上报；本轮不升级厂商 SDK。
+
+历史 rc.20 HAR 工程使用 HarmonyOS6.0.2 / API22 的 target/compatible 与 model，真实工具版本另记于 provenance。HAR 只接受真实 Hvigor `assembleHar` 输出并校验源码、版本、API22 和依赖；源码 ZIP 不算 HAR。OHPM 未审核上架前使用不可变 Release HAR，不能宣称 Registry 可用。源码测试、SDK 编译、远程消费、设备启动和真实后台回捞分别记录；无配置时不运行真实 SDK 上报。

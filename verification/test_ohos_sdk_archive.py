@@ -20,12 +20,17 @@ class HarInventoryTest(unittest.TestCase):
         self.archive = Path(self.directory.name) / 'fixture.har'
         self.source = ROOT / 'ohos-sdk/core'
 
-    def archive_fixture(self, change=None, runtime=False, license_mode="exact"):
+    def archive_fixture(self, change=None, runtime=False, license_mode="exact", module_change=None, missing_module=False):
         package = json.loads((self.source / 'oh-package.json5').read_text())
-        package['compatibleSdkVersion'] = 22
+        package['compatibleSdkVersion'] = 20
         if change:
             change(package)
         files = {'oh-package.json5': json.dumps(package).encode()}
+        module = {'app': {'minAPIVersion': 60000020, 'targetAPIVersion': 60002022}}
+        if module_change:
+            module_change(module['app'])
+        if not missing_module:
+            files['src/main/module.json'] = json.dumps(module).encode()
         if license_mode != 'missing':
             files['LICENSE'] = {'exact': (self.source / 'LICENSE').read_bytes(), 'empty': b'', 'altered': b'wrong license'}.get(license_mode, b'')
         for file in [self.source / 'Index.ets', *self.source.glob('src/main/ets/*.ets')]:
@@ -59,8 +64,23 @@ class HarInventoryTest(unittest.TestCase):
             verifier.verify(self.archive_fixture(lambda package: package.update(license='MIT')), self.source)
 
     def test_missing_hvigor_metadata_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, 'API22'):
+        with self.assertRaisesRegex(ValueError, 'API20'):
             verifier.verify(self.archive_fixture(lambda package: package.pop('compatibleSdkVersion')), self.source)
+
+    def test_api22_package_metadata_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'API20'):
+            verifier.verify(self.archive_fixture(lambda package: package.update(compatibleSdkVersion=22)), self.source)
+
+    def test_wrong_generated_minimum_or_target_is_rejected(self):
+        for change in (lambda app: app.update(minAPIVersion=60002022),
+                       lambda app: app.update(targetAPIVersion=60000020),
+                       lambda app: app.pop('minAPIVersion')):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'API20 minimum'):
+                verifier.verify(self.archive_fixture(module_change=change), self.source)
+
+    def test_missing_generated_module_metadata_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'generated API20'):
+            verifier.verify(self.archive_fixture(missing_module=True), self.source)
 
     def test_dependency_drift_and_embedded_runtime_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'dependencies'):
