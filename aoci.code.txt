@@ -4,7 +4,7 @@
 .gitattributes[FV5T]: F:约束文本检出为LF以保持AOCI原始字节基线跨平台一致 | R:- | A:- | S:二进制由Git自动识别不转换
 .gitignore[FV4T]: F:排除构建缓存、平台产物及机器本地MCP配置 | R:- | A:- | S:-
 AGENTS.md[SG7S]: F:规定诊断组件评审、存储所有权、隐私边界及AOCI认知维护合同 | R:code:docs/开发与验证.md | A:- | S:只按确认的稳定原批次删除，采集错误不得改变HTTP流或业务结果；原始凭据不得进入日志
-CHANGELOG.md[SV4T]: F:记录批次来源与API20 HAR配对候选及历史渠道版本 | R:code:README.md | A:- | S:1.0.9只上传OHPM，Maven仅配对构建，iOS渠道保留1.0.7且不覆盖旧Tag
+CHANGELOG.md[SV4T]: F:按精确版本标题记录批次来源及API20 HAR配对候选 | R:code:README.md | A:- | S:1.0.9只上传OHPM，Maven仅配对构建，iOS保持1.0.7且不覆盖旧Tag
 GYDiagnosticsBugly.podspec[FV7T]: F:声明iOS Bugly适配Pod、共享Core精确版本及固定厂商SDK依赖 | R:code:GYDiagnosticsSdk.podspec | A:GYDiagnosticsBugly,GYDiagnosticsProvider | S:供应商模块统一名GYDiagnosticsProvider且互斥；不用DefaultStorage以免与宿主静态MMKV冲突
 GYDiagnosticsNative.podspec[FV6T]: F:将MetricKit与NSException Swift采集器打包为iOS14起Git Pod | R:code:ios-support/GYDiagnosticCollector.swift | A:GYDiagnosticsNative | S:原生包独立安装，Maven不能代替它
 GYDiagnosticsSdk.podspec[FV6T]: F:声明iOS15起的供应商中性SDK配置和生命周期Core Pod | R:code:GYDiagnosticsBugly.podspec,code:GYDiagnosticsUmeng.podspec | A:GYDiagnosticsSdk | S:-
@@ -239,7 +239,7 @@ MetricKitOwnership.swift[MR8T]: F:以锁和单进程owner协调新旧MetricKit�
 app.json5[FV3T]: F:声明鸿蒙诊断工程应用bundle和内部版本 | R:code:ohos-sdk/build-profile.json5 | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/bugly/===
-CHANGELOG.md[SV4T]: F:记录Bugly API20同版Core配对候选和历史变更 | R:code:ohos-sdk/bugly/README.md | A:- | S:厂商0.7.2保持，Maven仅配对校验
+CHANGELOG.md[SV4T]: F:按精确版本标题记录Bugly API20配对候选与历史 | R:code:ohos-sdk/bugly/README.md | A:- | S:厂商0.7.2保持，Maven仅配对校验
 Index.ets[IE6T]: F:提供HAR统一工厂创建Bugly中性SDK实现 | R:code:ohos-sdk/bugly/src/main/ets/BuglyDiagnosticSdk.ets | A:createDiagnosticSdk | S:-
 LICENSE[SG3M]: F:声明Bugly适配HAR的Apache2.0许可与免责条件 | R:- | A:- | S:-
 README.md[SG5T]: F:说明API20 Bugly HAR候选安装、同版Core与宿主准入 | R:code:README.md | A:- | S:三个HAR同版同SHA；不携第二份Kotlin runtime，安装非设备上报验收
@@ -259,7 +259,7 @@ hvigorfile.ts[FV4T]: F:将诊断鸿蒙根工程接入appTasks | R:code:ohos-sdk/
 oh-package.json5[FV4T]: F:声明纯ArkTS HAR工程模型版本和根依赖 | R:- | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/core/===
-CHANGELOG.md[SV4T]: F:记录Core API20配对候选与Runtime Module历史变更 | R:code:ohos-sdk/core/README.md | A:- | S:三HAR同版同SHA且不发布iOS渠道
+CHANGELOG.md[SV4T]: F:按精确版本标题记录Core API20配对与Runtime历史 | R:code:ohos-sdk/core/README.md | A:- | S:三HAR同版同SHA，不发布iOS渠道
 Index.ets[LE7T]: F:导出鸿蒙SDK中性协议、进程Runtime和Renderer Module | R:code:ohos-sdk/core/src/main/ets/DiagnosticSdk.ets,code:ohos-sdk/core/src/main/ets/DiagnosticSdkRuntime.ets,code:ohos-sdk/core/src/main/ets/DiagnosticSdkModule.ets | A:DiagnosticSdk,DiagnosticSdkConfiguration,DiagnosticSdkRuntime,DiagnosticSdkModule | S:-
 LICENSE[SG3M]: F:声明中性Core HAR的Apache2.0许可和免责条件 | R:- | A:- | S:-
 README.md[SG5T]: F:说明API20 Core候选安装与固定Renderer及宿主选择 | R:code:README.md | A:- | S:纯ArkTS不复制Kotlin runtime，Renderer2.29.1保持，Maven仅配对构建
@@ -279,7 +279,7 @@ module.json5[FV4T]: F:声明DiagnosticsCore为默认设备和平板HAR | R:- | A
 hvigor-config.json5[FV4T]: F:声明Harmony6.0.2 Hvigor工程模型和空执行配置 | R:- | A:- | S:-
 
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/ohos-sdk/umeng/===
-CHANGELOG.md[SV4T]: F:记录友盟API20配对候选与InternalPlugin历史变更 | R:code:ohos-sdk/umeng/README.md | A:- | S:固定Common analytics APM版本不升级
+CHANGELOG.md[SV4T]: F:按精确版本标题记录友盟API20配对和InternalPlugin历史 | R:code:ohos-sdk/umeng/README.md | A:- | S:固定Common analytics APM不升级
 Index.ets[IE6T]: F:通过统一工厂创建鸿蒙友盟诊断SDK | R:code:ohos-sdk/umeng/src/main/ets/UmengDiagnosticSdk.ets | A:createDiagnosticSdk | S:-
 LICENSE[SG3M]: F:声明友盟适配HAR的Apache2.0许可与免责条件 | R:- | A:- | S:-
 README.md[SG6T]: F:说明API20友盟HAR安装及同版Core和会话隐私合同 | R:code:docs/可选诊断SDK.md | A:- | S:三HAR同版同SHA；旧rc.16无InternalPlugin修复，安装非厂商上报或设备通过

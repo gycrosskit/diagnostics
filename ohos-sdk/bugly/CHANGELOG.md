@@ -1,6 +1,6 @@
 # 更新记录
 
-## 1.0.9（Harmony API20 配对候选，尚未发布）
+## 1.0.9 （Harmony API20 配对候选，尚未发布）
 
 - Core/Bugly/Umeng 三个 HAR 同版 `1.0.9`，Bugly/Umeng 精确依赖同版 Core；compatible 降至 API20（6.0.0），target 保持 API22（6.0.2）。
 - 受管发布要求 Maven `1.0.9` 与 `har-1.0.9` Tag 同 SHA；本轮 Maven 仅配对构建/校验，不上传 Maven。已占用的 `1.0.8` 不重定向；iOS Pods/SPM 保持 `1.0.7`。

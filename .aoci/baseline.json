@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T09:08:33Z",
-  "updated_at": "2026-12-08T03:01:14Z",
+  "updated_at": "2026-12-08T03:03:14Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -23,9 +23,9 @@
     },
     "CHANGELOG.md": {
       "role": "index",
-      "sha256": "9abf71b9d82dd077d7b338a5b98ab8bbf8ab880251c21e69736e9c3a579023fc",
-      "size": 5574,
-      "normalized_sha256": "9abf71b9d82dd077d7b338a5b98ab8bbf8ab880251c21e69736e9c3a579023fc"
+      "sha256": "4579a06a1f867a304f3d3232f13d32a880e00fa5648cf8a0e0aa92e9b5a27065",
+      "size": 5575,
+      "normalized_sha256": "4579a06a1f867a304f3d3232f13d32a880e00fa5648cf8a0e0aa92e9b5a27065"
     },
     "GYDiagnosticsBugly.podspec": {
       "role": "index",
@@ -83,9 +83,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "73422d018725bac507223e5a8b75b0a909fb14f8b7a873f5904d3f76cffa11ba",
-      "size": 75598,
-      "normalized_sha256": "73422d018725bac507223e5a8b75b0a909fb14f8b7a873f5904d3f76cffa11ba"
+      "sha256": "c04189ae77bca2862062e4b5d1347bbe8a1f2f31065afba9849dc70d1bc364eb",
+      "size": 75602,
+      "normalized_sha256": "c04189ae77bca2862062e4b5d1347bbe8a1f2f31065afba9849dc70d1bc364eb"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -778,9 +778,9 @@
     },
     "ohos-sdk/bugly/CHANGELOG.md": {
       "role": "index",
-      "sha256": "361563afa21560e6418f90fcae39e7a233f07b57a125d623f70b9716e19f9091",
-      "size": 4090,
-      "normalized_sha256": "361563afa21560e6418f90fcae39e7a233f07b57a125d623f70b9716e19f9091"
+      "sha256": "0b5c5c4485fe11caecf834e7eef14f3bc6896d2970908ab33ab784dc1fdb6d03",
+      "size": 4091,
+      "normalized_sha256": "0b5c5c4485fe11caecf834e7eef14f3bc6896d2970908ab33ab784dc1fdb6d03"
     },
     "ohos-sdk/bugly/Index.ets": {
       "role": "index",
@@ -838,9 +838,9 @@
     },
     "ohos-sdk/core/CHANGELOG.md": {
       "role": "index",
-      "sha256": "361563afa21560e6418f90fcae39e7a233f07b57a125d623f70b9716e19f9091",
-      "size": 4090,
-      "normalized_sha256": "361563afa21560e6418f90fcae39e7a233f07b57a125d623f70b9716e19f9091"
+      "sha256": "0b5c5c4485fe11caecf834e7eef14f3bc6896d2970908ab33ab784dc1fdb6d03",
+      "size": 4091,
+      "normalized_sha256": "0b5c5c4485fe11caecf834e7eef14f3bc6896d2970908ab33ab784dc1fdb6d03"
     },
     "ohos-sdk/core/Index.ets": {
       "role": "index",
@@ -922,9 +922,9 @@
     },
     "ohos-sdk/umeng/CHANGELOG.md": {
       "role": "index",
-      "sha256": "e53729820fbf1f2f7db0b6681f2d0b42c655160a0c26f2867c3816751a7cb27c",
-      "size": 4414,
-      "normalized_sha256": "e53729820fbf1f2f7db0b6681f2d0b42c655160a0c26f2867c3816751a7cb27c"
+      "sha256": "c725ef32e5dc8551fb788259423d3c21898d46317788191a558439b74f80390f",
+      "size": 4415,
+      "normalized_sha256": "c725ef32e5dc8551fb788259423d3c21898d46317788191a558439b74f80390f"
     },
     "ohos-sdk/umeng/Index.ets": {
       "role": "index",
