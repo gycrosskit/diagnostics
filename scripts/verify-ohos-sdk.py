@@ -27,8 +27,15 @@ def verify(archive, source):
         for key in ('name', 'version', 'dependencies', 'license'):
             if metadata.get(key) != expected.get(key):
                 raise ValueError('HAR metadata differs from source: ' + key)
-        if metadata.get('compatibleSdkVersion') != 22:
-            raise ValueError('HAR must declare actual Hvigor API22 compatibility metadata')
+        if metadata.get('compatibleSdkVersion') != 20:
+            raise ValueError('HAR must declare actual Hvigor API20 compatibility metadata')
+        try:
+            generated = json.loads(contents('src/main/module.json'))
+        except (KeyError, ValueError) as error:
+            raise ValueError('HAR must contain generated API20/target22 module metadata') from error
+        app = generated.get('app') if isinstance(generated, dict) else None
+        if not isinstance(app, dict) or app.get('minAPIVersion') != 60000020 or app.get('targetAPIVersion') != 60002022:
+            raise ValueError('HAR generated module must declare API20 minimum and target22')
         source_license = (source / 'LICENSE').read_bytes()
         try:
             packed_license = contents('LICENSE')

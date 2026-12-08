@@ -1,13 +1,13 @@
 # @gycrosskit/diagnostics-umeng
 
-当前包候选版本为 `1.0.7`，尚未发布；Harmony 仅使用受信私 OHPM，安装前由宿主将 `@gycrosskit` scope 配置到私仓。发布及精确安装状态以对应 Release/Registry 收据为准，历史 rc.20 记录保留。
+当前包候选版本为 `1.0.9`，尚未发布；Harmony 仅使用受信私 OHPM，安装前由宿主将 `@gycrosskit` scope 配置到私仓。发布及精确安装状态以对应 Release/Registry 收据为准，历史 rc.20 记录保留。
 
 提供可选的友盟诊断适配器，依赖同版本 diagnostics-core。
 
 **rc.19 源码包含 InternalPlugin 接入修复；旧 rc.16 不含该修复。** 安装前核验 Registry 中的精确版本；未上架时仅按 Release 摘要消费 HAR，不能把提交审核当成上架。
 
 ```bash
-ohpm install @gycrosskit/diagnostics-umeng@1.0.7
+ohpm install @gycrosskit/diagnostics-umeng@1.0.9
 ```
 
 由宿主显式选择供应商并传入配置，组件不依赖业务宿主。安装库不代表已完成设备、供应商服务或上报验收。
@@ -32,4 +32,6 @@ Common `1.2.0` 仍要求应用资源 `rawfile/umconfig.json` 存在，可仅为 
 
 `enableJSCatch=false` 不关闭 APP_FREEZE watcher。插件/worker 异步初始化、系统故障附件、远端开关和采样均影响递送；`agree()` 返回及 HTTP200 都不等于后台入库。APM-only 保留旧 UMID 后能入库，不证明首次安装身份、比率分母或告警可靠，不作为正式无统计方案。
 
-构建要求：HarmonyOS 6.0.2 / API22，`targetSdkVersion` 与 `compatibleSdkVersion` 均为 `6.0.2(22)`；真实编译工具版本与源码摘要见对应 Release 的 HAR provenance。
+构建候选最低兼容 HarmonyOS API20（6.0.0），`compatibleSdkVersion` 为 `6.0.0(20)`，`targetSdkVersion` 保持 `6.0.2(22)`；真实编译工具版本与源码摘要见对应 Release 的 HAR provenance。
+
+Core/Bugly/Umeng 三个 HAR 同版、同 SHA 配对发布；Maven `1.0.9` 仅配对构建/校验，本轮不上传 Maven，也不发布 iOS Pods/SPM。产物最低版本与精确消费须另验，声明不代替真机或厂商后台验收。
