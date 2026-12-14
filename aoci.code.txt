@@ -3,7 +3,7 @@
 ===/Users/guoyang/.codex/worktrees/aoci-diagnostics/diagnostics/===
 .gitattributes[FV5T]: F:约束文本检出为LF以保持AOCI原始字节基线跨平台一致 | R:- | A:- | S:二进制由Git自动识别不转换
 .gitignore[FV4T]: F:排除构建缓存、平台产物及机器本地MCP配置 | R:- | A:- | S:-
-AGENTS.md[SG7S]: F:规定诊断组件评审、存储所有权、隐私边界及AOCI认知维护合同 | R:code:docs/开发与验证.md | A:- | S:只按确认的稳定原批次删除，采集错误不得改变HTTP流或业务结果；原始凭据不得进入日志
+AGENTS.md[SG7T]: F:说明诊断存储与网络采集的评审范围、授权修复和 AOCI 维护边界 | R:code:docs/开发与验证.md | A:- | S:只删除确认的原批次，采集失败不能改变 HTTP 请求或消费流，原始凭据和无法脱敏的正文不得入日志
 CHANGELOG.md[SV4T]: F:按精确版本标题记录批次来源及API20 HAR配对候选 | R:code:README.md | A:- | S:1.0.9只上传OHPM，Maven仅配对构建，iOS保持1.0.7且不覆盖旧Tag
 GYDiagnosticsBugly.podspec[FV7T]: F:声明iOS Bugly适配Pod、共享Core精确版本及固定厂商SDK依赖 | R:code:GYDiagnosticsSdk.podspec | A:GYDiagnosticsBugly,GYDiagnosticsProvider | S:供应商模块统一名GYDiagnosticsProvider且互斥；不用DefaultStorage以免与宿主静态MMKV冲突
 GYDiagnosticsNative.podspec[FV6T]: F:将MetricKit与NSException Swift采集器打包为iOS14起Git Pod | R:code:ios-support/GYDiagnosticCollector.swift | A:GYDiagnosticsNative | S:原生包独立安装，Maven不能代替它
