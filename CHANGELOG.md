@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.0.10 （Harmony API 14 配对候选）
+
+- Core、Bugly 和 Umeng 的最低系统版本降至 HarmonyOS 5.0.2（API 14），目标保持 API 22。归档校验同时检查包声明和模块的最低版本 `50002014`、目标版本 `60002022`。
+- 两个适配包精确依赖同版 Core。Maven `1.0.10` 仅用于同源配对构建和校验，厂商依赖和 iOS 渠道不变。
+
 ## 1.0.9 （Harmony API20 配对候选，尚未发布）
 
 - Core/Bugly/Umeng 三个 HAR 同版 `1.0.9`，Bugly/Umeng 精确依赖同版 Core；compatible 降至 API20（6.0.0），target 保持 API22（6.0.2）。
